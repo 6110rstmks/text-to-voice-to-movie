@@ -90,22 +90,69 @@ def norm_chars(s):
 
 # ---------- 文字起こし ----------
 
+
 def transcribe(audio, model_size, device):
     from faster_whisper import WhisperModel
+    import soundfile as sf
+
     compute = "int8" if device == "cpu" else "float16"
-    model = WhisperModel(model_size, device=device, compute_type=compute)
-    segments, info = model.transcribe(
-        audio, language="ja", word_timestamps=True, beam_size=5
+
+    print(f"Whisperモデル読み込み中: {model_size}", flush=True)
+    model = WhisperModel(
+        model_size,
+        device=device,
+        compute_type=compute
     )
-    chars = []  # (char, start, end)
+
+    # 音声ファイルの長さを取得
+    with sf.SoundFile(audio) as f:
+        audio_duration = len(f) / f.samplerate
+
+    print(f"音声の長さ: {audio_duration:.1f}秒", flush=True)
+
+    segments, info = model.transcribe(
+        audio,
+        language="ja",
+        word_timestamps=True,
+        beam_size=5
+    )
+
+    chars = []
+    last_percent = -1
+
     for seg in segments:
+
+        # セグメントの終了時刻から進捗率を計算
+        percent = min(
+            int(seg.end / audio_duration * 100),
+            100
+        )
+
+        # 10%刻みで表示
+        if percent // 10 > last_percent // 10:
+            print(
+                f"[進捗] {percent}% "
+                f"({seg.end:.1f}秒 / {audio_duration:.1f}秒)",
+                flush=True
+            )
+            last_percent = percent
+
         for w in seg.words:
             word = w.word
             n = max(len(word), 1)
             dur = w.end - w.start
+
             for i, ch in enumerate(word):
-                chars.append((ch, w.start + dur * i / n, w.start + dur * (i + 1) / n))
+                chars.append((
+                    ch,
+                    w.start + dur * i / n,
+                    w.start + dur * (i + 1) / n
+                ))
+
+    print("[完了] 100%", flush=True)
+
     return chars, info.duration
+
 
 
 # ---------- 台本と認識結果の整合 ----------
