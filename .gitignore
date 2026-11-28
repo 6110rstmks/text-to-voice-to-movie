@@ -1,3 +1,5 @@
 .venv
 venv
 out
+__pycache__/
+*.py[cod]

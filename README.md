@@ -29,3 +29,11 @@ uv run python make_telop_video.py --script script.txt --audio narration.wav --ou
 ```bash
 uv run python make_telop_video.py --script script.txt --audio narration.wav --out out --video --bg bg.jpg
 ```
+
+## テスト
+
+`make_*.py` のユニットテストは、VOICEVOXやFFmpegを起動せずに実行できます。
+
+```bash
+uv run python -m unittest discover -s tests -v
+```
