@@ -272,48 +272,120 @@ def make_video(out_dir, audio, srt_name, video_name, bg, font, font_size, resolu
 
 def main():
     ap = argparse.ArgumentParser()
-    src = ap.add_mutually_exclusive_group(required=True)
+
+    src = ap.add_mutually_exclusive_group(required=False)
     src.add_argument("--scenes", help="scenes.json")
     src.add_argument("--script", help="台本のテキストファイル")
+
     ap.add_argument("--audio", required=True)
     ap.add_argument("--out", default="out")
-    ap.add_argument("--max-chars", type=int, default=24, help="テロップ1枚の最大文字数")
-    ap.add_argument("--model", default="large-v3", help="whisperモデル (small, medium, large-v3など)")
+    ap.add_argument("--max-chars", type=int, default=24)
+    ap.add_argument("--model", default="large-v3")
     ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
-    ap.add_argument("--video", action="store_true", help="ffmpegで動画まで作る")
-    ap.add_argument("--bg", help="背景画像 (省略時は単色)")
-    ap.add_argument("--font", default="Noto Sans CJK JP", help="例: Meiryo, Yu Gothic, Noto Sans CJK JP")
-    ap.add_argument("--font-size", type=int, default=16, help="1080pで16が約60px相当")
+
+    # 実行モード
+    ap.add_argument(
+        "--mode",
+        choices=["all", "video"],
+        default="all",
+        help="all: 最初から実行 / video: 動画生成だけ実行"
+    )
+
+    ap.add_argument("--video", action="store_true")
+    ap.add_argument("--bg")
+    ap.add_argument("--font", default="Noto Sans CJK JP")
+    ap.add_argument("--font-size", type=int, default=16)
     ap.add_argument("--resolution", default="1920x1080")
+
     args = ap.parse_args()
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    srt_path = out_dir / "telop.srt"
+
+    # ==================================
+    # 動画生成だけ実行するモード
+    # ==================================
+    if args.mode == "video":
+
+        if not srt_path.exists():
+            ap.error(f"SRTファイルがありません: {srt_path}")
+
+        print("既存のSRTを読み込み、動画生成を開始します。")
+
+        make_video(
+            out_dir,
+            args.audio,
+            "telop.srt",
+            "telop_video.mp4",
+            args.bg,
+            args.font,
+            args.font_size,
+            args.resolution
+        )
+
+        print(f"動画を出力: {out_dir / 'telop_video.mp4'}")
+        return
+
+    # ==================================
+    # 最初から実行するモード
+    # ==================================
+    if not args.script and not args.scenes:
+        ap.error("--mode all では --script または --scenes が必要です")
+
     text = load_text(args)
     lines = split_lines(text, args.max_chars)
+
     print(f"テロップ数: {len(lines)}")
 
     print("文字起こし中...")
-    tchars, dur = transcribe(args.audio, args.model, args.device)
+    tchars, dur = transcribe(
+        args.audio,
+        args.model,
+        args.device
+    )
 
     cues, ratio = align(lines, tchars, dur)
-    print(f"台本と音声の一致率: {ratio:.1%}")
-    if ratio < 0.8:
-        print("警告: 一致率が低いです。台本と音声の内容が違う、または認識精度が低い可能性があります。")
 
-    srt_path = out_dir / "telop.srt"
+    print(f"台本と音声の一致率: {ratio:.1%}")
+
+    if ratio < 0.8:
+        print("警告: 一致率が低いです。")
+
     write_srt(cues, srt_path)
+
     (out_dir / "cues_debug.json").write_text(
-        json.dumps([{"start": round(a, 2), "end": round(b, 2), "text": t} for a, b, t in cues],
-                   ensure_ascii=False, indent=1),
-        encoding="utf-8",
+        json.dumps(
+            [
+                {
+                    "start": round(a, 2),
+                    "end": round(b, 2),
+                    "text": t
+                }
+                for a, b, t in cues
+            ],
+            ensure_ascii=False,
+            indent=1
+        ),
+        encoding="utf-8"
     )
+
     print(f"SRTを出力: {srt_path}")
 
+    # 動画生成
     if args.video:
-        make_video(out_dir, args.audio, "telop.srt", "telop_video.mp4",
-                   args.bg, args.font, args.font_size, args.resolution)
+        make_video(
+            out_dir,
+            args.audio,
+            "telop.srt",
+            "telop_video.mp4",
+            args.bg,
+            args.font,
+            args.font_size,
+            args.resolution
+        )
+
         print(f"動画を出力: {out_dir / 'telop_video.mp4'}")
 
 
