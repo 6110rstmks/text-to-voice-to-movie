@@ -1,0 +1,12 @@
+[project]
+name = "text-to-voice-to-movie"
+version = "0.1.0"
+description = "VOICEVOX音声とテロップ入り動画を作成するツール"
+requires-python = ">=3.10"
+dependencies = [
+    "faster-whisper",
+    "requests",
+]
+
+[tool.uv]
+package = false
