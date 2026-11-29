@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""③ narration + telop.srt (+ 背景画像) -> telop_video.mp4
+"""③ narration + telop.srt (+ 背景画像/動画) -> telop_video.mp4
 
 使い方:
-  uv run python make_video.py --audio narration.wav --out out [--bg bg.jpg]
+  uv run python make_video.py --audio narration.wav --out out [--bg bg.jpg|bg.mp4]
 """
 import argparse
 import re
@@ -10,6 +10,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+VIDEO_EXTENSIONS = {".avi", ".m4v", ".mkv", ".mov", ".mp4", ".mpeg",
+                    ".mpg", ".ts", ".webm"}
 
 
 def fail(msg, code=1):
@@ -26,13 +29,18 @@ def build_command(audio, bg, font, font_size, resolution):
     )
     sub = f"subtitles=telop.srt:force_style='{style}'"
     if bg:
-        inputs = ["-loop", "1", "-framerate", "30", "-i", str(Path(bg).resolve())]
+        bg_path = Path(bg)
+        if bg_path.suffix.lower() in VIDEO_EXTENSIONS:
+            inputs = ["-stream_loop", "-1", "-i", str(bg_path.resolve())]
+        else:
+            inputs = ["-loop", "1", "-framerate", "30", "-i", str(bg_path.resolve())]
         vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},{sub}"
     else:
         inputs = ["-f", "lavfi", "-i", f"color=c=0x101820:s={w}x{h}:r=30"]
         vf = sub
     return (
-        ["ffmpeg", "-y"] + inputs + ["-i", str(Path(audio).resolve())]
+        ["ffmpeg", "-y"] + inputs + ["-i", str(Path(audio).resolve()),
+                                      "-map", "0:v:0", "-map", "1:a:0"]
         + ["-vf", vf, "-r", "30", "-c:v", "libx264", "-tune", "stillimage",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
            "-shortest", "telop_video.mp4"]
@@ -43,7 +51,7 @@ def main():
     ap = argparse.ArgumentParser(description="SRT・音声・背景から動画を生成")
     ap.add_argument("--audio", required=True, help="音声ファイル")
     ap.add_argument("--out", default="out", help="入出力フォルダ (default: out)")
-    ap.add_argument("--bg", help="背景画像 (省略時は単色)")
+    ap.add_argument("--bg", help="背景画像または動画 (省略時は単色)")
     ap.add_argument("--font", default="Noto Sans CJK JP")
     ap.add_argument("--font-size", type=int, default=16)
     ap.add_argument("--resolution", default="1920x1080")
@@ -55,7 +63,7 @@ def main():
     if not (out_dir / "telop.srt").is_file():
         fail(f"SRTファイルが存在しません: {out_dir / 'telop.srt'} (先に make_srt.py を実行してください)")
     if args.bg and not Path(args.bg).is_file():
-        fail(f"背景画像が存在しません: {args.bg}")
+        fail(f"背景ファイルが存在しません: {args.bg}")
     if not re.fullmatch(r"\d+x\d+", args.resolution):
         fail(f"--resolution は 1920x1080 の形式で指定してください: {args.resolution}")
     if shutil.which("ffmpeg") is None:

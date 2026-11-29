@@ -175,6 +175,21 @@ class MakeVideoTests(unittest.TestCase):
 
         self.assertIn("color=c=0x101820:s=640x360:r=30", command)
         self.assertNotIn("-loop", command)
+        self.assertIn("-map", command)
+        self.assertIn("0:v:0", command)
+        self.assertIn("1:a:0", command)
+
+    def test_build_command_loops_video_background_and_uses_narration_audio(self):
+        command = make_video.build_command(
+            "voice.wav", "background.MP4", "Font", 16, "640x360"
+        )
+
+        self.assertIn("-stream_loop", command)
+        self.assertEqual(command[command.index("-stream_loop") + 1], "-1")
+        self.assertIn(str(Path("background.MP4").resolve()), command)
+        self.assertNotIn("-loop", command)
+        self.assertEqual(command[command.index("-map") + 1], "0:v:0")
+        self.assertEqual(command[command.index("-map") + 3], "1:a:0")
 
     def test_main_runs_ffmpeg_from_output_directory(self):
         with tempfile.TemporaryDirectory() as temp_dir:

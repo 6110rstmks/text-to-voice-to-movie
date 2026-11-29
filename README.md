@@ -31,10 +31,14 @@ uv run python make_voice_from_text.py script.txt -o narration.wav
 3. `make_video.py` — 音声と字幕から `telop_video.mp4` を作成
 
 ```bash
+# 背景画像を使う場合
 uv run python main.py --script script.txt --audio narration.wav --out out --bg bg.jpg
+
+# 背景動画を使う場合
+uv run python main.py --script script.txt --audio narration.wav --out out --bg bg.mp4
 ```
 
-動画出力には `ffmpeg` が別途必要です。背景画像を指定しない場合は単色背景になります。
+`--bg` には背景画像（例: `bg.jpg`）または背景動画（例: `bg.mp4`）を指定できます。背景動画は音声の長さに合わせて繰り返され、出力音声にはナレーションが使われます。背景を指定しない場合は単色背景になります。動画出力には `ffmpeg` が別途必要です。
 
 すでに音声ファイルがある場合は、手順2から実行できます。工程を個別に実行する場合も、`make_cues.py` → `make_srt.py` → `make_video.py` の順です。
 
