@@ -8,27 +8,35 @@
 uv sync
 ```
 
-## 使い方
+## 使い方・実行順
 
-### 台本から音声を作成
+台本から音声付き動画を作る場合は、次の順で実行します。
 
-VOICEVOXを起動してから実行します。
+1. VOICEVOXを起動します。
+2. 台本から音声を作成します。
+3. 音声と台本からテロップ・動画を作成します。
 
-```bash
-uv run python main.py script.txt -o narration.wav
-```
-
-### 音声にテロップを付ける
+### 1. 台本から音声を作成
 
 ```bash
-uv run python make_telop_video.py --script script.txt --audio narration.wav --out out
+uv run python make_voice_from_text.py script.txt -o narration.wav
 ```
 
-`--video` を指定すると動画も作成します。動画出力には `ffmpeg` が別途必要です。
+### 2. テロップ・動画を作成
+
+`main.py` が以下の3工程を順番に実行します。
+
+1. `make_cues.py` — 音声を文字起こしし、台本と照合して字幕のタイミングを作成
+2. `make_srt.py` — タイミング情報から `telop.srt` を作成
+3. `make_video.py` — 音声と字幕から `telop_video.mp4` を作成
 
 ```bash
-uv run python make_telop_video.py --script script.txt --audio narration.wav --out out --video --bg bg.jpg
+uv run python main.py --script script.txt --audio narration.wav --out out --bg bg.jpg
 ```
+
+動画出力には `ffmpeg` が別途必要です。背景画像を指定しない場合は単色背景になります。
+
+すでに音声ファイルがある場合は、手順2から実行できます。工程を個別に実行する場合も、`make_cues.py` → `make_srt.py` → `make_video.py` の順です。
 
 ## テスト
 
