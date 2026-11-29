@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """全体処理のオーケストレーター: make_cues -> make_srt -> make_video
 
-全部実行:       python main.py --script script.txt --audio narration.wav
-動画だけ再生成: python main.py --audio narration.wav --from video --font-size 20
-SRTから再実行:  python main.py --audio narration.wav --from srt
+全部実行:       python make_telop_video --script script.txt --audio narration.wav
+動画だけ再生成: python make_telop_video --audio narration.wav --from video --font-size 20
+SRTから再実行:  python make_telop_video --audio narration.wav --from srt
 """
 import argparse
 import subprocess
