@@ -5,6 +5,7 @@ description = "VOICEVOX音声とテロップ入り動画を作成するツール
 requires-python = ">=3.10"
 dependencies = [
     "faster-whisper",
+    "pillow",
     "requests",
     "soundfile",
 ]
