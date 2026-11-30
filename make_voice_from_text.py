@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 テキスト → 音声ファイル変換ツール(VOICEVOX利用)
 
@@ -6,6 +5,44 @@
   1) VOICEVOXを起動しておく(http://127.0.0.1:50021 でエンジンが動く)
   2) python text_to_speech.py script.txt -o out.wav --speed 1.1
   3) MP3にしたい場合は --mp3 (ffmpegが必要)
+
+実行例:
+  # 話者ID一覧を表示(SPEAKER_MAP に登録するIDを調べるとき)
+  python make_voice_from_text.py --list-speakers
+
+  # 基本(script.txt → out.wav)
+  python make_voice_from_text.py script.txt
+
+  # 出力ファイル名を指定
+  python make_voice_from_text.py script.txt -o story01.wav
+
+  # 少し速めに読む(1.1倍速)
+  python make_voice_from_text.py script.txt -o out.wav --speed 1.1
+
+  # 読み間違いを辞書で直す(dict.txt: 「田中=たなか」のような行)
+  python make_voice_from_text.py script.txt -o out.wav --dict dict.txt
+
+  # WAVに加えてMP3も出力(out.wav と out.mp3 ができる)
+  python make_voice_from_text.py script.txt -o out.wav --mp3
+
+  # 全体の音量を1.2倍にする(VOLUME_MAP の値に掛け算)
+  python make_voice_from_text.py script.txt -o out.wav --volume 1.2
+
+  # MP3変換時に音量を上げる(倍率 or dB。--mp3は自動で有効)
+  python make_voice_from_text.py script.txt -o out.wav --mp3-gain 1.5
+  python make_voice_from_text.py script.txt -o out.wav --mp3-gain 6dB
+
+  # 音量を自動で統一(約 -16 LUFS。YouTube向け。--mp3は自動で有効)
+  python make_voice_from_text.py script.txt -o out.wav --loudnorm
+
+  # おすすめの組み合わせ(速度・辞書・音量統一をまとめて)
+  python make_voice_from_text.py script.txt -o out.wav --speed 1.1 --dict dict.txt --loudnorm
+
+  # 抑揚・音の高さも調整する
+  python make_voice_from_text.py script.txt -o out.wav --intonation 1.2 --pitch 0.05
+
+  # 別のPCで動いているVOICEVOXエンジンを使う
+  python make_voice_from_text.py script.txt -o out.wav --url http://192.168.1.10:50021
 
 音量の調整:
   - 話者ごと  : 下の VOLUME_MAP を編集(合成時に反映される)
