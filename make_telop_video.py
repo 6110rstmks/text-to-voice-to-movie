@@ -1,10 +1,28 @@
-#!/usr/bin/env python3
 """全体処理のオーケストレーター: make_cues -> make_srt -> make_video
 
 全部実行:       python make_telop_video --script script.txt --audio narration.wav
 ※背景動画あり:   python make_telop_video.py --script script.txt --audio narration.wav --bg background.mp4
+
 動画だけ再生成: python make_telop_video --audio narration.wav --from video --font-size 20
 SRTから再実行:  python make_telop_video --audio narration.wav --from srt
+
+引数:
+  --script PATH       台本ファイル (--from cues のとき必須)
+  --audio PATH        音声ファイル (--from cues / video のとき必須)
+  --out DIR           出力先ディレクトリ (default: out)
+  --from STEP         開始工程: cues / srt / video (default: cues)
+  --max-chars N       テロップ1枚あたりの最大文字数 (default: 24)
+  --model NAME        Whisperモデル (default: large-v3)
+  --device DEVICE     実行デバイス: cpu / cuda (default: cpu)
+  --bg PATH           背景画像または動画
+  --font NAME         フォント名 (default: Noto Sans CJK JP)
+  --font-size N       フォントサイズ (default: 16)
+  --resolution WxH    動画解像度 (default: 1920x1080)
+
+--from の工程:
+  cues   cues -> srt -> video
+  srt    srt -> video
+  video  video のみ
 """
 import argparse
 import subprocess
