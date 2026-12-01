@@ -1,10 +1,10 @@
 """全体処理のオーケストレーター: make_cues -> make_srt -> make_video
 
-全部実行:       python make_telop_video --script script.txt --audio narration.wav
-※背景動画あり:   python make_telop_video.py --script script.txt --audio narration.wav --bg background.mp4
+全部実行:       uv run python make_telop_video.py --script script.txt --audio narration.wav
+※背景動画あり:   uv run python make_telop_video.py --script script.txt --audio narration.wav --bg background.mp4
 
-動画だけ再生成: python make_telop_video --audio narration.wav --from video --font-size 20
-SRTから再実行:  python make_telop_video --audio narration.wav --from srt
+動画だけ再生成: uv run python make_telop_video.py --audio narration.wav --from video --font-size 20
+SRTから再実行:  uv run python make_telop_video.py --audio narration.wav --from srt
 
 引数:
   --script PATH       台本ファイル (--from cues のとき必須)
