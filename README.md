@@ -40,6 +40,10 @@ uv run python pipeline.py --bg bg.jpg         # 背景を指定（download/backg
 - フォントサイズなどの引数を変えた場合は自動では検知しないので、`--force video` のように指定してください。
 - 途中で失敗しても、再実行すると完了済みの工程はスキップされます。
 
+## EC2 で実行する
+
+ローカルのメモリや処理時間が足りない場合は、EC2 上で実行できます。手順は [ec2/README.md](ec2/README.md) を参照してください。
+
 ## セットアップ
 
 [uv](https://docs.astral.sh/uv/) と Python 3.10 以上をインストールし、リポジトリのルートで依存関係を同期します。
