@@ -16,6 +16,30 @@
 
 # text-to-voice-to-movie
 
+## DAGで一括実行 (pipeline.py)
+
+上の 2〜5 を依存関係どおりに実行します。依存のない枝（音声系と背景系）は並列で実行され、出力が入力より新しい工程は自動でスキップされます。
+
+```
+voice ──→ cues ──→ srt ──┐
+                         ├──→ video (out/telop_video.mp4)
+download ──→ background ─┘
+```
+
+```bash
+uv run python pipeline.py --list              # タスク一覧と状態（最新 / 要実行）
+uv run python pipeline.py --dry-run           # 何が実行されるか確認
+uv run python pipeline.py                     # 全部実行
+uv run python pipeline.py srt                 # srt とその上流だけ実行
+uv run python pipeline.py --force cues        # cues 以降を強制再実行
+uv run python pipeline.py --bg bg.jpg         # 背景を指定（download/background は省略）
+```
+
+- 事前に VOICEVOX を起動し、背景をダウンロードする場合は `PIXABAY_API_KEY` を設定してください。
+- `pixabay_videos/` に mp4 がすでにあれば download はスキップされます（`--force download` で取り直し）。
+- フォントサイズなどの引数を変えた場合は自動では検知しないので、`--force video` のように指定してください。
+- 途中で失敗しても、再実行すると完了済みの工程はスキップされます。
+
 ## セットアップ
 
 [uv](https://docs.astral.sh/uv/) と Python 3.10 以上をインストールし、リポジトリのルートで依存関係を同期します。
