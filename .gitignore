@@ -4,3 +4,6 @@ out
 __pycache__/
 *.py[cod]
 pixabay_videos
+# 音声ファイル (容量が大きいのでコミットしない)
+*.mp3
+*.wav
