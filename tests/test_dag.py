@@ -100,12 +100,17 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(dag.tasks["cues"].deps, ["voice"])
         self.assertIn("out/merged.mp4", " ".join(map(str, dag.tasks["video"].cmd)))
 
-    def test_bg_option_drops_download_branch(self):
-        tasks = self.tasks("--bg", "bg.jpg")
+    def test_background_option_drops_download_branch(self):
+        tasks = self.tasks("--background", "background.jpg")
         self.assertNotIn("download", tasks)
         self.assertNotIn("background", tasks)
         self.assertEqual(tasks["video"].deps, ["srt"])
-        self.assertIn("bg.jpg", [str(x) for x in tasks["video"].cmd])
+        self.assertIn("background.jpg", [str(x) for x in tasks["video"].cmd])
+
+    def test_bg_alias_still_works(self):
+        tasks = self.tasks("--bg", "background.jpg")
+        self.assertNotIn("download", tasks)
+        self.assertIn("--background", [str(x) for x in tasks["video"].cmd])
 
 
 if __name__ == "__main__":

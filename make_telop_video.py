@@ -1,7 +1,7 @@
 """全体処理のオーケストレーター: make_cues -> make_srt -> make_video
 
 全部実行:       uv run python make_telop_video.py --script script.txt --audio narration.wav
-※背景動画あり:   uv run python make_telop_video.py --script script.txt --audio narration.wav --bg background.mp4
+※背景動画あり:   uv run python make_telop_video.py --script script.txt --audio narration.wav --background background.mp4
 
 動画だけ再生成: uv run python make_telop_video.py --audio narration.wav --from video --font-size 20
 SRTから再実行:  uv run python make_telop_video.py --audio narration.wav --from srt
@@ -14,7 +14,7 @@ SRTから再実行:  uv run python make_telop_video.py --audio narration.wav --f
   --max-chars N       テロップ1枚あたりの最大文字数 (default: 24)
   --model NAME        Whisperモデル (default: large-v3)
   --device DEVICE     実行デバイス: cpu / cuda (default: cpu)
-  --bg PATH           背景画像または動画
+  --background PATH   背景画像または動画
   --font NAME         フォント名 (default: Noto Sans CJK JP)
   --font-size N       フォントサイズ (default: 16)
   --resolution WxH    動画解像度 (default: 1920x1080)
@@ -55,7 +55,7 @@ def main():
     ap.add_argument("--max-chars", type=int, default=24)
     ap.add_argument("--model", default="large-v3")
     ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
-    ap.add_argument("--bg")
+    ap.add_argument("--background", "--bg", metavar="PATH")
     ap.add_argument("--font", default="Noto Sans CJK JP")
     ap.add_argument("--font-size", type=int, default=16)
     ap.add_argument("--resolution", default="1920x1080")
@@ -76,8 +76,8 @@ def main():
     if "video" in todo:
         v = ["--audio", a.audio, "--out", a.out, "--font", a.font,
              "--font-size", str(a.font_size), "--resolution", a.resolution]
-        if a.bg:
-            v += ["--bg", a.bg]
+        if a.background:
+            v += ["--background", a.background]
         run("video", v)
 
     final = Path(a.out) / "telop_video.mp4"
