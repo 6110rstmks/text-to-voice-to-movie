@@ -2,7 +2,7 @@
 # EC2 上で pipeline.py を実行するラッパー。引数はそのまま pipeline.py に渡します。
 #
 #   bash ec2/run.sh                       # 全部実行
-#   bash ec2/run.sh --bg bg.jpg           # 背景を指定
+#   bash ec2/run.sh --background background.jpg   # 背景を指定
 #   bash ec2/run.sh --dry-run             # 実行内容の確認だけ
 #
 # pipeline.py を直接呼ぶのとの違い:

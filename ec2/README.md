@@ -3,10 +3,10 @@
 ローカルではメモリや処理時間が足りないときに、EC2 上で `pipeline.py` を動かす手順です。
 
 ```
-[手元]                                 [EC2]
-script.txt / bg.jpg ──── scp ────→  bash ec2/setup.sh   (初回だけ)
-                                     bash ec2/run.sh
-out/telop_video.mp4 ←─── scp ─────  out/telop_video.mp4
+[手元]                                  [EC2]
+script.txt / background.jpg ── scp ──→  bash ec2/setup.sh   (初回だけ)
+                                        bash ec2/run.sh
+out/telop_video.mp4 ←──────── scp ────  out/telop_video.mp4
 ```
 
 ## 1. インスタンスを作成
@@ -41,7 +41,7 @@ bash ec2/setup.sh --gpu     # CPU インスタンスなら --gpu なし
 手元の PC から:
 
 ```bash
-scp -i key.pem script.txt bg.jpg ubuntu@<EC2のIP>:~/text-to-voice-to-movie/
+scp -i key.pem script.txt background.jpg ubuntu@<EC2のIP>:~/text-to-voice-to-movie/
 ```
 
 ## 4. 実行
@@ -49,11 +49,11 @@ scp -i key.pem script.txt bg.jpg ubuntu@<EC2のIP>:~/text-to-voice-to-movie/
 ```bash
 tmux new -s movie            # SSH が切れても処理が止まらないように
 cd ~/text-to-voice-to-movie
-export PIXABAY_API_KEY=...   # Pixabay から背景を取るとき (--bg を使うなら不要)
+export PIXABAY_API_KEY=...   # Pixabay から背景を取るとき (--background を使うなら不要)
 
-bash ec2/run.sh --dry-run    # 何が実行されるか確認
-bash ec2/run.sh --bg bg.jpg  # 背景画像を指定して実行
-bash ec2/run.sh --query "nature"   # Pixabay の素材を背景にする
+bash ec2/run.sh --dry-run                    # 何が実行されるか確認
+bash ec2/run.sh --background background.jpg  # 背景画像を指定して実行
+bash ec2/run.sh --query "nature"             # Pixabay の素材を背景にする
 ```
 
 `ec2/run.sh` には `pipeline.py` と同じ引数を渡せます。`pipeline.py` を直接呼ぶのとの違いは次のとおりです。

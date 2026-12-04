@@ -32,7 +32,7 @@ uv run python pipeline.py --dry-run           # 何が実行されるか確認
 uv run python pipeline.py                     # 全部実行
 uv run python pipeline.py srt                 # srt とその上流だけ実行
 uv run python pipeline.py --force cues        # cues 以降を強制再実行
-uv run python pipeline.py --bg bg.jpg         # 背景を指定（download/background は省略）
+uv run python pipeline.py --background background.jpg  # 背景を指定（download/background は省略）
 ```
 
 - 事前に VOICEVOX を起動し、背景をダウンロードする場合は `PIXABAY_API_KEY` を設定してください。
@@ -76,13 +76,13 @@ uv run python make_voice_from_text.py script.txt -o narration.wav
 
 ```bash
 # 背景画像を使う場合
-uv run python main.py --script script.txt --audio narration.wav --out out --bg bg.jpg
+uv run python main.py --script script.txt --audio narration.wav --out out --background background.jpg
 
 # 背景動画を使う場合
-uv run python main.py --script script.txt --audio narration.wav --out out --bg bg.mp4
+uv run python main.py --script script.txt --audio narration.wav --out out --background background.mp4
 ```
 
-`--bg` には背景画像（例: `bg.jpg`）または背景動画（例: `bg.mp4`）を指定できます。背景動画は音声の長さに合わせて繰り返され、出力音声にはナレーションが使われます。背景を指定しない場合は単色背景になります。動画出力には `ffmpeg` が別途必要です。
+`--background` には背景画像（例: `background.jpg`）または背景動画（例: `background.mp4`）を指定できます。背景動画は音声の長さに合わせて繰り返され、出力音声にはナレーションが使われます。背景を指定しない場合は単色背景になります。動画出力には `ffmpeg` が別途必要です。
 
 すでに音声ファイルがある場合は、手順2から実行できます。工程を個別に実行する場合も、`make_cues.py` → `make_srt.py` → `make_video.py` の順です。
 

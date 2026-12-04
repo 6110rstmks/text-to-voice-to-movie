@@ -5,7 +5,7 @@ LLMが出力したJSON(candidates / best)を読み込み、背景+キャラ+縁�
 
 使い方:
   python make_thumbnail.py -j thumb.json -f NotoSansCJK-Black.ttc
-  python make_thumbnail.py -j thumb.json -f font.ttf -b bg.jpg -c char.png -o out/
+  python make_thumbnail.py -j thumb.json -f font.ttf -b background.jpg -c char.png -o out/
   python make_thumbnail.py -j thumb.json -f font.ttf --all      # 3案すべて出力
 
 必要: pip install pillow
@@ -175,11 +175,11 @@ def paste_character(base: Image.Image, char_path: str, height_ratio=0.42, margin
 
 
 def render(candidate: dict, font_path: str, font_index: int,
-           bg_path: str | None, char_path: str | None,
+           background_path: str | None, char_path: str | None,
            darken: float) -> Image.Image:
     # --- 背景 ---
-    bg = Image.open(bg_path).convert("RGB") if bg_path else make_default_background()
-    canvas = cover_resize(bg, W, H).convert("RGBA")
+    background = Image.open(background_path).convert("RGB") if background_path else make_default_background()
+    canvas = cover_resize(background, W, H).convert("RGBA")
     if darken > 0:  # 文字を読みやすくするため少し暗くする
         canvas = Image.blend(canvas, Image.new("RGBA", (W, H), (0, 0, 0, 255)), darken)
 
@@ -261,7 +261,7 @@ def main():
     ap.add_argument("-j", "--json", required=True, help="LLM出力のJSONファイル")
     ap.add_argument("-f", "--font", help="日本語太字フォント(ttf/otf/ttc)。省略時は自動検出")
     ap.add_argument("--font-index", type=int, default=0, help="ttcの場合のフォント番号")
-    ap.add_argument("-b", "--bg", help="背景画像(省略時は夕焼けグラデ)")
+    ap.add_argument("-b", "--background", "--bg", metavar="PATH", help="背景画像(省略時は夕焼けグラデ)")
     ap.add_argument("-c", "--char", help="キャラ画像(透過PNG推奨・右上に配置)")
     ap.add_argument("-o", "--out", default="output", help="出力フォルダ")
     ap.add_argument("-n", "--name", default="thumb", help="出力ファイル名の接頭辞")
@@ -286,7 +286,7 @@ def main():
     for i in targets:
         print(f"案{i}: {cands[i].get('angle', '')}")
         validate(cands[i])
-        img = render(cands[i], a.font, a.font_index, a.bg, a.char, a.darken)
+        img = render(cands[i], a.font, a.font_index, a.background, a.char, a.darken)
         path = out / f"{a.name}_{i}.png"
         img.save(path)
         print(f"  → {path}")

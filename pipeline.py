@@ -20,7 +20,7 @@
   uv run python pipeline.py --dry-run               # 実行されるタスクを確認
   uv run python pipeline.py srt                     # srt とその上流だけ実行
   uv run python pipeline.py --force cues            # cues 以降を強制的に再実行
-  uv run python pipeline.py --bg bg.jpg             # 背景を指定 (download/background は使わない)
+  uv run python pipeline.py --background background.jpg     # 背景を指定 (download/background は使わない)
   uv run python pipeline.py --font-size 20 --force video
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ from pathlib import Path
 from dag import Dag, DagError, Task, print_summary, python_cmd
 
 HERE = Path(__file__).resolve().parent
-BG_DIR = HERE / "create_background_video"
+BACKGROUND_VIDEO_DIR = HERE / "create_background_video"
 
 
 def build_tasks(a) -> list[Task]:
@@ -63,18 +63,18 @@ def build_tasks(a) -> list[Task]:
              deps=["cues"], outputs=[srt], description="字幕タイミング → SRT"),
     ]
 
-    if a.bg:
-        bg = Path(a.bg)
+    if a.background:
+        background_path = Path(a.background)
         video_deps = ["srt"]
     else:
-        bg = out / "merged.mp4"
+        background_path = out / "merged.mp4"
         video_deps = ["srt", "background"]
         dl_args = ["--max", a.max_videos, "--quality", a.quality, "-o", videos_dir]
         if a.query:
             dl_args += ["-q", a.query]
         if a.editors_choice:
             dl_args.append("--editors-choice")
-        concat_args = [videos_dir, "-o", bg, "--size", a.resolution]
+        concat_args = [videos_dir, "-o", background_path, "--size", a.resolution]
         if a.shuffle:
             concat_args.append("--shuffle")
 
@@ -83,17 +83,17 @@ def build_tasks(a) -> list[Task]:
 
         tasks += [
             # 素材がすでにあればダウンロードしない (取り直すときは --force download)
-            Task("download", python_cmd(BG_DIR / "pixabay_video_dl.py", *dl_args),
+            Task("download", python_cmd(BACKGROUND_VIDEO_DIR / "pixabay_video_dl.py", *dl_args),
                  done=lambda: bool(mp4s()), description="Pixabayから素材動画を取得"),
-            Task("background", python_cmd(BG_DIR / "concat_videos.py", *concat_args),
-                 deps=["download"], inputs=mp4s, outputs=[bg],
+            Task("background", python_cmd(BACKGROUND_VIDEO_DIR / "concat_videos.py", *concat_args),
+                 deps=["download"], inputs=mp4s, outputs=[background_path],
                  description="素材動画を連結 → 背景動画"),
         ]
 
-    video_args = ["--audio", narration, "--out", out, "--bg", bg, "--font", a.font,
+    video_args = ["--audio", narration, "--out", out, "--background", background_path, "--font", a.font,
                   "--font-size", a.font_size, "--resolution", a.resolution]
     tasks.append(Task("video", python_cmd(HERE / "make_video.py", *video_args),
-                      deps=video_deps, inputs=lambda: [bg], outputs=[final],
+                      deps=video_deps, inputs=lambda: [background_path], outputs=[final],
                       description="音声+字幕+背景 → 完成動画"))
     return tasks
 
@@ -114,7 +114,8 @@ def parse_args(argv=None):
     g = ap.add_argument_group("入出力")
     g.add_argument("--script", default="script.txt", help="台本 (default: script.txt)")
     g.add_argument("--out", default="out", help="出力フォルダ (default: out)")
-    g.add_argument("--bg", help="背景画像/動画。指定時は download/background を使わない")
+    g.add_argument("--background", "--bg", metavar="PATH",
+                   help="背景画像/動画。指定時は download/background を使わない")
 
     g = ap.add_argument_group("音声 (voice)")
     g.add_argument("--speed", type=float, default=1.0)
@@ -153,10 +154,10 @@ def main(argv=None):
                 deps = ", ".join(t.deps) or "-"
                 print(f"  {n:<11} [{state}] ← {deps:<16} {t.description}")
             return 0
-        if not a.bg and "PIXABAY_API_KEY" not in os.environ:
+        if not a.background and "PIXABAY_API_KEY" not in os.environ:
             if not dag.tasks["download"].done():
                 print("[注意] PIXABAY_API_KEY が未設定です。download が失敗する場合は "
-                      "--bg で背景を指定してください。", file=sys.stderr)
+                      "--background で背景を指定してください。", file=sys.stderr)
         result = dag.run(a.targets or None, force=force, jobs=a.jobs, dry_run=a.dry_run)
     except DagError as e:
         ap.error(str(e))

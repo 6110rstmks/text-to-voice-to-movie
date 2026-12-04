@@ -99,9 +99,9 @@ log "準備完了"
 cat <<EOF
 次のコマンドで動画を作成できます:
 
-  export PIXABAY_API_KEY=...        # Pixabay から背景を取るとき (--bg を使うなら不要)
+  export PIXABAY_API_KEY=...        # Pixabay から背景を取るとき (--background を使うなら不要)
   bash ec2/run.sh                   # pipeline.py と同じ引数を渡せます
-  bash ec2/run.sh --bg bg.jpg
+  bash ec2/run.sh --background background.jpg
 
 長時間かかるので tmux の中で実行するのがおすすめです (切断しても止まりません)。
 EOF
